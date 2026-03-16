@@ -4,7 +4,7 @@ import { keccak256, encodePacked } from "viem";
 import { discoverPasskey } from "@/lib/webauthn";
 import { publicClient } from "@/lib/client";
 import { walletFactoryAbi, passKeyWalletAbi } from "@/lib/abi";
-import { STORAGE_KEYS, FACTORY_ADDRESS, RELAYER_URL } from "@/lib/config";
+import { STORAGE_KEYS, FACTORY_ADDRESS } from "@/lib/config";
 
 export default function Landing() {
   const navigate = useNavigate();

@@ -94,7 +94,7 @@ export async function createPasskey(): Promise<PasskeyCredential> {
   const rawIdBytes = new Uint8Array(credential.rawId);
   const credentialIdRaw = btoa(String.fromCharCode(...rawIdBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 
-  return { credentialId: bufferToHex(rawIdBytes), credentialIdRaw, pubKeyX: bytesToBigInt(x), pubKeyY: bytesToBigInt(y) };
+  return { credentialId: bufferToHex(rawIdBytes.buffer as ArrayBuffer), credentialIdRaw, pubKeyX: bytesToBigInt(x), pubKeyY: bytesToBigInt(y) };
 }
 
 /** Discover an existing passkey on this device (no allowCredentials = show all) */
@@ -109,7 +109,7 @@ export async function discoverPasskey(): Promise<{ credentialId: string; credent
   if (!assertion) throw new Error("Passkey authentication cancelled");
 
   const rawIdBytes = new Uint8Array(assertion.rawId);
-  const credentialId = bufferToHex(rawIdBytes);
+  const credentialId = bufferToHex(rawIdBytes.buffer as ArrayBuffer);
   const credentialIdRaw = btoa(String.fromCharCode(...rawIdBytes))
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
@@ -127,7 +127,7 @@ export async function signWithPasskey(credentialIdRaw: string, challenge: Uint8A
   const assertion = (await navigator.credentials.get({
     publicKey: {
       challenge,
-      allowCredentials: [{ type: "public-key", id: credIdBytes.buffer }],
+      allowCredentials: [{ type: "public-key", id: credIdBytes.buffer as ArrayBuffer }],
       userVerification: "required",
     },
   })) as PublicKeyCredential;
