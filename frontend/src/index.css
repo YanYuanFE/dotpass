@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --polkadot-pink: #e6007a;
+  --polkadot-pink-hover: #c90069;
+}
+
+body {
+  margin: 0;
+  background: #09090b;
+  color: #fafafa;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

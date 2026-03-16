@@ -1,0 +1,24 @@
+{
+  "name": "dotpass-relayer",
+  "version": "1.0.0",
+  "description": "DotPass gasless relayer - submits PassKey-signed transactions on behalf of users",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@hono/node-server": "^1.19.11",
+    "dotenv": "^17.3.1",
+    "hono": "^4.12.8",
+    "viem": "^2.47.4"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
