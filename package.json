@@ -9,7 +9,13 @@
     "deploy:testnet": "hardhat run scripts/deploy.js --network polkadotTestnet",
     "test:p256": "hardhat run scripts/deploy-and-test-p256.js --network polkadotTestnet"
   },
-  "keywords": ["polkadot", "passkey", "webauthn", "smart-wallet", "p256"],
+  "keywords": [
+    "polkadot",
+    "passkey",
+    "webauthn",
+    "smart-wallet",
+    "p256"
+  ],
   "author": "",
   "license": "MIT",
   "type": "commonjs",
@@ -18,5 +24,8 @@
     "@parity/hardhat-polkadot": "^0.2.7",
     "@parity/resolc": "^1.0.0",
     "hardhat": "^2.28.6"
+  },
+  "dependencies": {
+    "viem": "^2.47.4"
   }
 }
