@@ -59,7 +59,8 @@ dotpass/
 ├── test/
 │   └── DotPass.test.js           # 40 Hardhat tests
 ├── scripts/
-│   └── deploy.js                 # Deployment script
+│   ├── deploy.js                 # EVM deployment (Hardhat)
+│   └── deploy-pvm.js             # PVM deployment (resolc WASM → PolkaVM)
 ├── relayer/                      # Hono gasless relayer service
 │   └── src/
 │       └── index.ts              # POST /deploy, POST /relay, GET /nonce/:addr
@@ -98,9 +99,11 @@ The P256Verify precompile at address `0x100` on Polkadot Hub follows the [RIP-72
 
 ## Deployed Contracts (Polkadot Hub Testnet)
 
-| Contract | Address |
-|----------|---------|
-| WalletFactory | [`0xeaA45532F03CE35c0F816F8AC01aAF86dE669257`](https://blockscout-testnet.polkadot.io/address/0xeaA45532F03CE35c0F816F8AC01aAF86dE669257) |
+| Contract | Address | VM |
+|----------|---------|-----|
+| WalletFactory (PVM) | [`0x720d5e883782bdb700d0829f363c0c05279a635d`](https://blockscout-testnet.polkadot.io/address/0x720d5e883782bdb700d0829f363c0c05279a635d) | **PolkaVM (RISC-V)** |
+
+Contracts are compiled from Solidity to PVM (RISC-V) bytecode using the `resolc` compiler (WASM), then deployed to Polkadot Hub's PolkaVM runtime via `pallet-revive`.
 
 - **Network**: Polkadot Hub Testnet
 - **Chain ID**: 420420417
@@ -137,6 +140,10 @@ npm test
 ### Deploy Contracts
 
 ```bash
+# Deploy as PVM (PolkaVM RISC-V) bytecode — compiles with resolc WASM
+PRIVATE_KEY=0x... node scripts/deploy-pvm.js
+
+# Or deploy as EVM bytecode (standard Hardhat)
 PRIVATE_KEY=0x... npx hardhat run scripts/deploy.js --network polkadotTestnet
 ```
 
@@ -160,13 +167,13 @@ Open `http://localhost:5173` in your browser.
 **Relayer** (`relayer/.env`):
 ```
 RELAYER_PRIVATE_KEY=0x...   # Funded account that pays gas
-FACTORY_ADDRESS=0xeaA45532F03CE35c0F816F8AC01aAF86dE669257
+FACTORY_ADDRESS=0x720d5e883782bdb700d0829f363c0c05279a635d
 PORT=3002
 ```
 
 **Frontend** (`frontend/.env`):
 ```
-VITE_FACTORY_ADDRESS=0xeaA45532F03CE35c0F816F8AC01aAF86dE669257
+VITE_FACTORY_ADDRESS=0x720d5e883782bdb700d0829f363c0c05279a635d
 VITE_RELAYER_URL=http://localhost:3002
 ```
 
@@ -188,8 +195,9 @@ VITE_RELAYER_URL=http://localhost:3002
 
 | Layer | Technology |
 |-------|-----------|
-| Smart Contracts | Solidity 0.8.24, Hardhat |
+| Smart Contracts | Solidity 0.8.24 → PVM (RISC-V) via resolc |
 | Signature Verification | P256Verify precompile (RIP-7212) at `0x100` |
+| Compilation | resolc v1.0.0 (WASM) — Solidity → Yul → LLVM → RISC-V |
 | Frontend | Vite, React, TypeScript, Tailwind CSS |
 | Relayer | Hono, viem, TypeScript |
 | Blockchain | Polkadot Hub Testnet (Chain ID: 420420417) |
@@ -199,10 +207,10 @@ VITE_RELAYER_URL=http://localhost:3002
 
 DotPass leverages capabilities unique to Polkadot Hub:
 
-1. **P256Verify Precompile** (`0x100`) - Native secp256r1 verification makes passkey wallets economically viable (~50x cheaper than pure Solidity)
-2. **PVM (PolkaVM)** - Contracts compiled to RISC-V bytecode via `resolc` for lower gas costs
-3. **Native Asset Precompiles** - Direct interaction with DOT and other native assets without wrapped tokens
-4. **XCM Ready** - Future extension to manage assets across all Polkadot parachains from a single passkey
+1. **P256Verify Precompile** (`0x100`) — Native secp256r1 verification makes passkey wallets economically viable (~50x cheaper than pure Solidity). This is the core enabler: without it, on-chain passkey verification would cost ~330,000 gas per transaction, making the approach impractical.
+2. **PVM (PolkaVM)** — All contracts are compiled to RISC-V bytecode via `resolc` (Solidity → Yul → LLVM IR → RISC-V). The contracts run natively on PolkaVM, not on the EVM compatibility layer. PVM bytecode sizes: PassKeyWallet 56KB, WalletFactory 11KB.
+3. **Gasless via Relayer** — Users never hold gas tokens. A Hono-based relayer sponsors all transaction fees, making onboarding frictionless.
+4. **Passkey Recovery** — Users can recover their wallet on any device by authenticating with their existing passkey. The browser's WebAuthn API discovers registered credentials, and the wallet address is recovered from the on-chain factory mapping.
 
 ## Security Considerations
 
